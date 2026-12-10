@@ -79,9 +79,8 @@ jobs:
           echo "ZIG_PATH=$GITHUB_WORKSPACE/zig/zig" >> "$GITHUB_ENV"
           echo "ZLS_PATH=$GITHUB_WORKSPACE/zls/zls" >> "$GITHUB_ENV"
       - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update || true
-          sudo apt-get install -y xvfb libx11-dev libxkbfile-dev libsecret-1-dev xz-utils
+        working-directory: lumine
+        run: node script/install-headless-dependencies.js xvfb libx11-dev libxkbfile-dev libsecret-1-dev xz-utils
       - name: Use HTTPS for public Git dependencies
         run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - name: Install adapter dependencies
