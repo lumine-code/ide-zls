@@ -30,5 +30,19 @@ exports.serverContext = ({ managedServer = null, getManagedServer, ...overrides 
 };
 exports.serverApi = (api = {}) => ({ resolver: createServerResolver(), ...api });
 exports.installContext = (context) => ({ ...context, api: exports.serverApi(context.api) });
-exports.findOnPath = (name, env = process.env, platform = process.platform) =>
-  createServerResolver().findExecutables(name, { env, platform })[0] || null;
+
+async function findOnPath(name) {
+  const [discovered] = await exports.resolver.findExecutables(name);
+  return discovered ?? null;
+}
+
+exports.findToolchain = async () => {
+  const [serverPath, zigPath] = await Promise.all([
+    process.env.ZLS_PATH || findOnPath("zls"),
+    process.env.ZIG_PATH || findOnPath("zig"),
+  ]);
+  if (serverPath && zigPath) return { serverPath, zigPath };
+  if (process.env.REQUIRE_ZLS)
+    throw new Error("A native ZLS server and matching Zig SDK are required.");
+  return null;
+};

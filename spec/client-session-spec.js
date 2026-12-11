@@ -1,9 +1,7 @@
 const { Point } = require("lumine");
 const { pathToFileURL } = require("node:url");
 const { createProject, removeProject, position, uriKey } = require("./helpers/project");
-const serverPath = process.env.ZLS_PATH || require("./helpers/server-resolver").findOnPath("zls"),
-  zigPath = process.env.ZIG_PATH || require("./helpers/server-resolver").findOnPath("zig");
-const liveSuite = serverPath && zigPath ? describe : () => {};
+const { findToolchain } = require("./helpers/server-resolver");
 const until = async (check, label) => {
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
@@ -13,22 +11,24 @@ const until = async (check, label) => {
   }
   throw new Error(`${label} timed out`);
 };
-liveSuite("ide-zls actual editor routing", () => {
-  let fixture, editor, zonEditor, paths, service, published, subscription, timeout;
-  beforeAll(() => {
+describe("ide-zls actual editor routing", () => {
+  let fixture, editor, zonEditor, paths, service, published, subscription, timeout, toolchain;
+  beforeAll(async () => {
     timeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 60000;
+    toolchain = await findToolchain();
   });
   afterAll(() => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = timeout;
   });
   beforeEach(async () => {
+    if (!toolchain) pending("Set ZLS_PATH and ZIG_PATH or install both tools on PATH.");
     jasmine.useRealClock();
     fixture = createProject();
     paths = lumine.project.getPaths();
     published = [];
-    lumine.config.set("ide-zls.serverPath", serverPath);
-    lumine.config.set("ide-zls.zigPath", zigPath);
+    lumine.config.set("ide-zls.serverPath", toolchain.serverPath);
+    lumine.config.set("ide-zls.zigPath", toolchain.zigPath);
     for (const name of ["language-zig", "ide", "ide-zls"])
       await lumine.packages.activatePackage(name);
     service = lumine.packages.getActivePackage("ide").mainModule.provideIde();
@@ -38,6 +38,7 @@ liveSuite("ide-zls actual editor routing", () => {
     editor.setGrammar(lumine.grammars.grammarForScopeName("source.zig"));
   });
   afterEach(async () => {
+    if (!toolchain) return;
     subscription.dispose();
     editor?.destroy();
     zonEditor?.destroy();
