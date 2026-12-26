@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
-const { createGithubFetch } = require("../spec/helpers/github-fetch");
+const { createGithubFetch } = require("../../spec/helpers/github-fetch");
 const API = "https://api.github.com/repos/zigtools/zls/releases/tags/0.16.0";
 const TOKEN = "fixture-github-token";
 
