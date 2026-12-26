@@ -33,7 +33,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run format:check
-      - name: Test scoped GitHub integration transport
+      - name: Run Node unit tests
         run: npm run test:unit
       - run: npm pack --dry-run
 

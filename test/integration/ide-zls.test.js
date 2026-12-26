@@ -1,6 +1,5 @@
 const { describe, beforeEach, afterEach, it, mock } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 const {
   resolver,
   serverContext,
@@ -115,11 +114,7 @@ describe("ide-zls executable discovery and managed releases", () => {
       ),
       "0.15.0",
     );
-    assert.ok(
-      lookup.mock.calls.some((call) =>
-        isDeepStrictEqual(call.arguments, ["zigtools/zls", "0.15.0"]),
-      ),
-    );
+    globalThis.assertCalledWith(lookup, "zigtools/zls", "0.15.0");
   });
   it("fetches the current stable release when the SDK has not been installed", async (t) => {
     t.mock.method(server, "resolveZig", async () => null);
@@ -129,9 +124,7 @@ describe("ide-zls executable discovery and managed releases", () => {
       await server.latestServerVersion(serverApi({ latestGithubRelease: lookup })),
       "0.16.0",
     );
-    assert.ok(
-      lookup.mock.calls.some((call) => isDeepStrictEqual(call.arguments, ["zigtools/zls"])),
-    );
+    globalThis.assertCalledWith(lookup, "zigtools/zls");
   });
   it("verifies the published digest before extracting the native binary", async () => {
     const target = { platform: process.platform, arch: process.arch },
