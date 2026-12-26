@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { fileURLToPath } = require("node:url");
-const { position, uriKey } = require("./project");
+const { position, uriKey, waitForProject } = require("./project");
 const at = (client, fixture, method, fragment, inside = 1, extra = {}) =>
   client.request(method, {
     textDocument: { uri: fixture.uri },
@@ -33,6 +33,7 @@ const exerciseServer = async (client, fixture) => {
     "diagnostics",
     diagnostics.some(({ message }) => message.includes("unused local variable")),
   );
+  check("build module definition", await waitForProject(client, fixture));
   const completion = await at(client, fixture, "textDocument/completion", "add(3,4)", 2),
     item = (completion.items || completion).find(({ label }) => label === "add");
   check("completion", item?.textEdit?.newText.includes("add"));
