@@ -35,6 +35,10 @@ ZON files share the Zig grammar and server, with diagnostics, formatting and sem
 - `ide`: consumed to register and manage native ZLS sessions.
 - `background-tips.provider`: provided to explain project-aware imports and compiler checks.
 
+## Testing
+
+The managed installation test downloads and installs the ZLS archive in a temporary directory. Set `LUMINE_TEST_MANAGED_INSTALL=1` when running `npm test` locally to include it. The integration workflow enables this test with `REQUIRE_ZLS`.
+
 ## Contributing
 
 Got ideas to make this package better, found a bug, or want to help add new features? Just drop your thoughts on GitHub. Any feedback is welcome!

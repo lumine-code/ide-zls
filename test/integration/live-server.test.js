@@ -63,7 +63,14 @@ describe("ide-zls real ZLS and Zig SDK", () => {
   );
   it(
     "downloads and launches the verified managed native archive through the shared installer",
-    { timeout: 90000 },
+    {
+      timeout: 90000,
+      skip:
+        !process.env.CI &&
+        !process.env.REQUIRE_ZLS &&
+        process.env.LUMINE_TEST_MANAGED_INSTALL !== "1" &&
+        "Set LUMINE_TEST_MANAGED_INSTALL=1 to download and install the ZLS archive.",
+    },
     async (t) => {
       if (!toolchain) return t.skip("Set ZLS_PATH and ZIG_PATH or install both tools on PATH.");
       const packagePath = (await lumine.packages.loadPackage("ide")).path;
